@@ -1,0 +1,71 @@
+TokenRouter HOWTO
+
+Short version, seven steps.
+
+1. INSTALL RUST
+   Windows / Linux / macOS: https://rustup.rs  then reopen the terminal and check:
+       rustc --version
+
+2. FILL THE DATA FILES
+   solver/solver.yaml holds the base address of the slide solver:
+       solver:
+         url: https://<your-solver-host>
+   Only the base address goes there, never a path. The bot appends the route
+   it needs. An empty address stops the run before a mailbox is opened.
+   config.json holds one key, the pause between cycles:
+       "sleep_seconds": 3600
+   proxy.txt holds one proxy per line, in the same order as the accounts.
+   An empty file means a direct connection.
+
+3. BUILD
+       cargo build --release
+   or let the wrapper run the same command:
+       ./run.sh build
+
+4. RUN
+       ./run.sh captcha     ask the solver for one slide answer, register nothing
+       ./run.sh create 1    open a mailbox, register one account, mint one key
+       ./run.sh probe       read the stored keys, add no account
+       ./run.sh selftest    check the config, the proxy list, the solver link
+       ./run.sh run         foreground, one cycle per sleep_seconds
+       ./run.sh bg          background, log in tokenrouter-bot.log
+       ./run.sh screen      detached screen session
+       ./run.sh stop        stop the background or the screen run
+
+   One account runs like this: a mailbox is opened on the mail domain, the
+   solver answers the slide, the verification mail is requested with that
+   point, the six digit code is read back, the account is registered with a
+   generated password, then one API key is issued. The key goes to Apikey.txt
+   and the device record with the key goes to session.json.
+
+5. PROXY
+   proxy.txt, one proxy per line, same order as the accounts:
+       http://user:pass@host:port
+       socks5://user:pass@host:port
+   An account takes the proxy at its own position, wrapped around when the
+   list is shorter than the number of accounts. The log prints the masked
+   form only.
+
+6. CONFIG
+   config.json holds sleep_seconds, the pause between cycles, clamped between
+   60 and 86400. Nothing else goes in that file.
+
+7. MAKE COMMANDS
+       make build     debug build
+       make release   release build
+       make start     run the release binary
+       make check     type check only
+       make fmt       format the source
+       make clean     drop the build folder
+       make size      print the binary size
+
+TROUBLE
+   "the inbox provider refused the request"   the mail domain is closed
+   "the solver could not answer the puzzle"   the solver is down
+   "the email domain is not supported"        the domain was rejected
+   "too many accounts attempted from this IP" the address is rate limited
+   "no verification mail arrived in time"     the mail never reached the box
+   "the key reply carried no secret"          the key step was refused
+
+A key is never printed. The log shows the masked form only. Apikey.txt and
+session.json are gitignored and should be chmod 600.
