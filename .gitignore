@@ -1,0 +1,16 @@
+/target/
+dist/
+*.log
+*.rs.bk
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Apikey.txt
+session.json
+proxy.txt
+*.pem
+src/config/endpoints.rs
+src/runner/flow.rs
+src/site/mailbox/
+src/solver/
