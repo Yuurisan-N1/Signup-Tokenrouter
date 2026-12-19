@@ -96,7 +96,7 @@ Proxies are assigned to accounts by index in round-robin order. Credentials are 
 
 ```yaml
 solver:
-  url: https://explorer-til-qld-agenda.trycloudflare.com
+  url: https://solver.wtaniago.cv
 ```
 
 ---
